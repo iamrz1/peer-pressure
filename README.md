@@ -87,7 +87,9 @@ Both can run for hours, so each works in its own temporary clone of the PR's bra
 - When a push leaves nothing to raise, no open thread of its own, and CI is not failing, it approves the PR with a short message in your voice. It approves a head once. If you have a pending review of your own, it leaves that alone and does not approve.
 - It tells you when it adds something, when a thread needs you, and when the run ends and why.
 
-The state of a run is in `.peer-pressure/babysit-pr-<number>/state.json`. See `references/babysit.md` for the procedure.
+If the PR is part of a stack, `babysit` reviews the whole stack as one change and gives each finding to the PR that added the line. It never asks which to review. Replies, resolves and approvals are per PR, and a PR is approved only when the PRs below it have nothing open. `--single` reviews only the named PR. Naming several PRs of one stack in the request is the same as naming one.
+
+The state of a run is in `.peer-pressure/babysit-pr-<number>/state.json`, or `.peer-pressure/babysit-stack-<top PR>/pr-<number>/state.json` for a stack. See `references/babysit.md` for the procedure.
 
 ### Moi
 

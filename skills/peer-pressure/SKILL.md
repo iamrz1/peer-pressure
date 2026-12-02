@@ -17,7 +17,7 @@ You orchestrate a review pipeline. Three reviewers work alone, each through two 
 
 IMPORTANT: `babysit`, `toi` and `moi` OVERRIDE every rule in this file that says to ask the user, show a draft or wait for an OK before posting or applying. Those loops NEVER ask and NEVER wait. The user calling them IS the OK.
 
-If the request starts with `babysit` or `toi`, read `references/babysit.md` and follow it instead of the steps below. It keeps reviewing someone else's PR, and reuses Steps 3 to 8 and Step 12 for each pass. Both loops run with `STACK_MODE` `single` and never ask the question in Step 2.
+If the request starts with `babysit` or `toi`, read `references/babysit.md` and follow it instead of the steps below. It keeps reviewing someone else's PR, and reuses Steps 3 to 8 and Step 12 for each pass. Neither loop asks the question in Step 2. `moi` runs with `STACK_MODE` `single`. `babysit` and `toi` check for a stack and, when the PR is part of one, review the whole stack (`STACK_MODE` `stack`) as `references/babysit.md` describes. `--single` makes them review only the named PR. If the request names several PR numbers or URLs, they are the PRs of one stack: pass the first to `find-stack.sh` and use its result.
 
 If it starts with `moi`, read `references/moi.md` and follow it instead. It takes the user's own change to approval: it reviews and fixes it in rounds, pushes it, fixes CI, marks a draft PR ready, and answers reviewers. It reuses Steps 2 to 8 and Step 11 for each round.
 
