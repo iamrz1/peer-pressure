@@ -105,7 +105,9 @@ It is done when the PR has the approvals the repo requires and can merge: GitHub
 - It never force-pushes, amends, merges, submits a review, or resolves someone else's thread.
 - Without a PR it runs only the local loop, in place, and the working tree must be clean so each round holds only its own fixes. It does not push.
 
-The state of a run is in `.peer-pressure/moi-<label>/state.json`. See `references/moi.md`.
+If the PR is part of a stack, `moi` reviews the whole stack as one change and applies each finding on the PR that added the line. It restacks the PRs above a changed one by merging the lower branch into them, never by rebasing, and pushes after every round. It changes only PRs you authored. `--single` takes only the named PR. Naming several PRs of one stack in the request is the same as naming one.
+
+The state of a run is in `.peer-pressure/moi-<label>/state.json`, or `.peer-pressure/moi-stack-<top PR>/pr-<number>/state.json` for a stack. See `references/moi.md`.
 
 PR mode needs the [GitHub CLI](https://cli.github.com/) (`gh`, logged in) and `jq`. Branch and files modes need only `git`.
 
