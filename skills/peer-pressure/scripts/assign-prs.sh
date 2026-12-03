@@ -30,6 +30,11 @@ if [ "${2:-}" = "--split" ]; then
       echo "usage: assign-prs.sh <session-dir> --split [--min-urgency insist|ask|author|optional]" >&2
       exit 2
     fi
+    case "$4" in insist | ask | author | optional) ;; *)
+      echo "usage: assign-prs.sh <session-dir> --split [--min-urgency insist|ask|author|optional]" >&2
+      exit 2
+      ;;
+    esac
     min=(--min-urgency "$4")
   fi
   [ -r "$dir/triage.json" ] || echo '[]' >"$dir/triage.json"
