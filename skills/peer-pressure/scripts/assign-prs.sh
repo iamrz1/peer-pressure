@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Give each finding of a whole-stack review to the PR that owns its line.
 #
-# Usage: assign-prs.sh <session-dir> [--split]
+# Usage: assign-prs.sh <session-dir> [--split [--min-urgency insist|ask|author|optional]]
 #
 # Without a flag: reads stack.json, pr-<number>/input.txt and scored.json, and
 # adds a "pr" field to every finding. The owner of a line is the topmost PR that
@@ -11,11 +11,12 @@
 #
 # With --split: after build-report.sh, writes pr-<number>/scored.json (only that
 # PR's findings), runs build-report.sh there and prints one stats line per PR.
+# --min-urgency is passed on to each build-report.sh call.
 # Needs jq and awk.
 set -euo pipefail
 
-if [ "$#" -lt 1 ] || [ "$#" -gt 2 ] || [ ! -r "$1/stack.json" ] || [ ! -r "$1/scored.json" ]; then
-  echo "usage: assign-prs.sh <session-dir> [--split] (needs stack.json and scored.json)" >&2
+if [ "$#" -lt 1 ] || [ "$#" -gt 4 ] || { [ "$#" -gt 2 ] && [ "${2:-}" != "--split" ]; } || [ ! -r "$1/stack.json" ] || [ ! -r "$1/scored.json" ]; then
+  echo "usage: assign-prs.sh <session-dir> [--split [--min-urgency insist|ask|author|optional]] (needs stack.json and scored.json)" >&2
   exit 2
 fi
 dir="$1"
@@ -23,12 +24,25 @@ here=$(cd "$(dirname "$0")" && pwd)
 prs=$(jq -r 'map(.number) | reverse | .[]' "$dir/stack.json")
 
 if [ "${2:-}" = "--split" ]; then
+  min=()
+  if [ "$#" -gt 2 ]; then
+    if [ "$#" -ne 4 ] || [ "$3" != "--min-urgency" ]; then
+      echo "usage: assign-prs.sh <session-dir> --split [--min-urgency insist|ask|author|optional]" >&2
+      exit 2
+    fi
+    case "$4" in insist | ask | author | optional) ;; *)
+      echo "usage: assign-prs.sh <session-dir> --split [--min-urgency insist|ask|author|optional]" >&2
+      exit 2
+      ;;
+    esac
+    min=(--min-urgency "$4")
+  fi
   [ -r "$dir/triage.json" ] || echo '[]' >"$dir/triage.json"
   for n in $prs; do
     mkdir -p "$dir/pr-$n"
     jq --argjson n "$n" '.findings |= map(select(.pr == $n))' "$dir/scored.json" >"$dir/pr-$n/scored.json"
     cp "$dir/triage.json" "$dir/pr-$n/triage.json"
-    echo "PR #$n: $("$here/build-report.sh" "$dir/pr-$n")"
+    echo "PR #$n: $("$here/build-report.sh" "$dir/pr-$n" ${min[@]+"${min[@]}"})"
   done
   exit 0
 fi

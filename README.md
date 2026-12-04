@@ -87,7 +87,9 @@ Both can run for hours, so each works in its own temporary clone of the PR's bra
 - When a push leaves nothing to raise, no open thread of its own, and CI is not failing, it approves the PR with a short message in your voice. It approves a head once. If you have a pending review of your own, it leaves that alone and does not approve.
 - It tells you when it adds something, when a thread needs you, and when the run ends and why.
 
-The state of a run is in `.peer-pressure/babysit-pr-<number>/state.json`. See `references/babysit.md` for the procedure.
+If the PR is part of a stack, `babysit` reviews the whole stack as one change and gives each finding to the PR that added the line. It never asks which to review. Replies, resolves and approvals are per PR, and a PR is approved only when the PRs below it have nothing open. `--single` reviews only the named PR. Naming several PRs of one stack in the request is the same as naming one.
+
+The state of a run is in `.peer-pressure/babysit-pr-<number>/state.json`, or `.peer-pressure/babysit-stack-<top PR>/pr-<number>/state.json` for a stack. See `references/babysit.md` for the procedure.
 
 ### Moi
 
@@ -103,7 +105,9 @@ It is done when the PR has the approvals the repo requires and can merge: GitHub
 - It never force-pushes, amends, merges, submits a review, or resolves someone else's thread.
 - Without a PR it runs only the local loop, in place, and the working tree must be clean so each round holds only its own fixes. It does not push.
 
-The state of a run is in `.peer-pressure/moi-<label>/state.json`. See `references/moi.md`.
+If the PR is part of a stack, `moi` reviews the whole stack as one change and applies each finding on the PR that added the line. It restacks the PRs above a changed one by merging the lower branch into them, never by rebasing, and pushes after every round. It changes only PRs you authored. `--single` takes only the named PR. Naming several PRs of one stack in the request is the same as naming one.
+
+The state of a run is in `.peer-pressure/moi-<label>/state.json`, or `.peer-pressure/moi-stack-<top PR>/pr-<number>/state.json` for a stack. See `references/moi.md`.
 
 PR mode needs the [GitHub CLI](https://cli.github.com/) (`gh`, logged in) and `jq`. Branch and files modes need only `git`.
 
