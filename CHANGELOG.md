@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/iamrz1/peer-pressure/compare/v0.10.0...v0.11.0) (2026-12-04)
+
+
+### Features
+
+* review the whole stack in toi, babysit and moi ([#25](https://github.com/iamrz1/peer-pressure/issues/25)) ([e9aafb0](https://github.com/iamrz1/peer-pressure/commit/e9aafb0510cf5074b33cc5812f743809e9143201))
+
 ## [0.10.0](https://github.com/iamrz1/peer-pressure/compare/v0.9.0...v0.10.0) (2026-11-10)
 
 
